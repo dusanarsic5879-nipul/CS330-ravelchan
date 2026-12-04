@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">CS330 travelchan</string>
+    <string name="title">The best Travel companion!</string>
+    <string name="dec">Travel-chan will allow you to find your favourite destination</string>
+</resources>
