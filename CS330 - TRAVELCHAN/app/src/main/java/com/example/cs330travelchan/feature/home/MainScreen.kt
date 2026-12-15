@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -16,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import com.example.cs330travelchan.R
 import com.example.cs330travelchan.ui.components.CategoriesRow
 import com.example.cs330travelchan.ui.components.HeaderSection
+import com.example.cs330travelchan.ui.components.PropertyCard
 import com.example.cs330travelchan.ui.components.SearchRow
 
 
@@ -36,5 +38,8 @@ fun MainScreen()
         item{ SearchRow() }
         item{Spacer(Modifier.height(16.dp))}
         item{ CategoriesRow() }
+        item{ Spacer(Modifier.height(8.dp)) }
+        items(items){destination-> PropertyCard(destination) }
+        item{Spacer(Modifier.height(16.dp))}
     }
 }

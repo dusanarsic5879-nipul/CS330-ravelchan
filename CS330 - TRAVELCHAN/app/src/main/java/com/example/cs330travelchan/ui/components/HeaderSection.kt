@@ -34,7 +34,7 @@ fun HeaderSection()
 
   )
   {
-    Image(painter= painterResource(id= R.drawable.profile),
+    Image(painter= painterResource(id= R.drawable.profilechan),
           contentDescription= null, modifier=Modifier
             .size(45.dp)
             .clip(CircleShape)
