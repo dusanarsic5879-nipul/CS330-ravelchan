@@ -3,6 +3,7 @@ package com.example.cs330travelchan.ui.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,12 +12,20 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
@@ -30,18 +39,26 @@ import com.example.cs330travelchan.core.model.Destination
 import com.example.cs330travelchan.util.getDrawableId
 
 @Composable
-fun PropertyCard(item:  Destination){
+fun PropertyCard(
+    item:  Destination,
+    isBookmarked: Boolean=false,
+    onBookmarkClick:()-> Unit={},
+    onClick:()->Unit={}
+    ){
     val white= colorResource(id= R.color.white)
     val blue= colorResource(id= R.color.blue)
     val black= colorResource(id= R.color.black)
     val grey= colorResource(id=R.color.grey)
 
+    //zastita ako ime slike nije pronadzeno
+    val drawableID= getDrawableId(item.pickPath).let{if(it !=0) it else R.drawable.pic_1}
+
     Column(modifier= Modifier
         .padding(horizontal = 16.dp, vertical = 8.dp)
-        .height(320.dp)
         .fillMaxWidth()
         .clip(RoundedCornerShape(30.dp))
         .background(white)
+        .clickable { onClick() } //otvara detaljno
     ){
         Box {
             Image(
@@ -66,15 +83,28 @@ fun PropertyCard(item:  Destination){
                     .background(blue)
                     .padding(horizontal = 16.dp, vertical = 6.dp)
             )
+            IconButton(
+                onClick=onBookmarkClick,
+                modifier=Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(22.dp)
+                    .size(36.dp)
+                    .clip(CircleShape)
+                    .background(white.copy(alpha = 0.85f))
+            ) {
+                Icon(
+                    imageVector = if (isBookmarked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                    contentDescription = "SAVE",
+                    tint= if(isBookmarked) Color.Red else black
+                )
+            }
         }
             Column(
                 modifier= Modifier
-                    .clip(RoundedCornerShape(30.dp))
                     .padding(horizontal = 16.dp)
             ){
-                Spacer(Modifier.height(8.dp))
                 Text(
-                    text=item.title,
+                    text="${item.title} (${item.type})",
                     color = black,
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp
@@ -87,7 +117,7 @@ fun PropertyCard(item:  Destination){
                 Spacer(Modifier.height(8.dp))
                 Row(modifier= Modifier
                     .fillMaxWidth()
-                    .padding(bottom=12.dp),
+                    .padding(bottom=14.dp),
                     horizontalArrangement = Arrangement.Absolute.SpaceBetween
                 ) {
                     MetaChip(R.drawable.bed,"${item.bed} Bed")
@@ -101,22 +131,3 @@ fun PropertyCard(item:  Destination){
     }
 }
 
-@Preview
-@Composable
-fun PropertyCardPreview(){
-    val destination= Destination(
-        type = "Japan",
-        title = "Tokyo",
-        address = "Montogramy Ginza",
-        pickPath = "pic_2",
-        price = 1000,
-        bed = 1,
-        bath = 2,
-        size = 500,
-        isGarage = false,
-        score = 4.9,
-        description = "Cuveni japanski grad"
-
-    )
-    PropertyCard(item = destination)
-}

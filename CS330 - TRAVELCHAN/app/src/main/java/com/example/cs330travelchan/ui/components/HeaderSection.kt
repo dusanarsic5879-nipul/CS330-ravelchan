@@ -45,7 +45,7 @@ fun HeaderSection()
     {
       Text("Welcome", color=colorResource(R.color.teal_200),
       fontSize= 14.sp)
-      Text("Branka Jacimovic",
+      Text("Kojiro Tanne",
         color= colorResource(R.color.black),
         fontSize=20.sp,
         fontWeight = FontWeight.Bold

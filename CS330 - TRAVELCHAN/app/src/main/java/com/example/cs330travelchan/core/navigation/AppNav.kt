@@ -61,13 +61,15 @@ fun AppNav(){
                         navController.navigate(Screen.Home.route){
                             popUpTo("splash"){inclusive=true}
                             launchSingleTop=true
-                            restoreState=true
+                           // restoreState=true
 
                         }
 
                     } )
                 }
                 composable(Screen.Home.route){ MainScreen() }
+                composable(Screen.Explorer.route){ /**/ }
+                composable(Screen.Bookmark.route){ /**/ }
                 composable(Screen.Profile.route) { ProfileScreen(navController) }
 
             }
@@ -126,7 +128,7 @@ private fun BottomBar(
             NavigationBarItem(
                 selected=selected,
                 onClick = {navController.navigate(screen.route) {
-                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                    popUpTo(Screen.Home.route) { saveState = true }
                     launchSingleTop = true
                     restoreState = true
                 }

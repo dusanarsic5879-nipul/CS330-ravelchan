@@ -4,6 +4,7 @@ package com.example.cs330travelchan.ui.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -33,10 +34,12 @@ import com.example.cs330travelchan.R
 
 
 @Composable
-@Preview
-fun SearchRow()
+fun SearchRow(
+    query:String,
+    onQueryChange:(String)->Unit,
+    onFilterClick:()->Unit={}
+)
 {
-    var q by remember { mutableStateOf("") }
     Row(
         modifier= Modifier
             .padding(horizontal = 16.dp)
@@ -45,11 +48,11 @@ fun SearchRow()
 
     ) {
         TextField(
-            value=q,
-            onValueChange = {q=it},
+            value=query,
+            onValueChange = onQueryChange,
             singleLine = true,
             placeholder = {
-                Text("Destination",
+                Text("Pretrazi",
                     color= colorResource(R.color.grey)
                 )
 
@@ -79,11 +82,12 @@ fun SearchRow()
         Box(modifier = Modifier
             .size(45.dp)
             .clip(RoundedCornerShape(50.dp))
-            .background(colorResource(R.color.blue)),
+            .background(colorResource(R.color.blue))
+            .clickable { onFilterClick() },
             contentAlignment = Alignment.Center
         ){
             Image(painter=painterResource(R.drawable.settings),
-                contentDescription = null,
+                contentDescription = "Filter",
                 modifier=Modifier.size(20.dp))
         }
     }

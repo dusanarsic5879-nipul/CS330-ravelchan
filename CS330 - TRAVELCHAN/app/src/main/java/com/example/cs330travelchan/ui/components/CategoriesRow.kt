@@ -11,17 +11,37 @@ import com.example.cs330travelchan.R
 
 
 @Composable
-fun CategoriesRow(){
+fun CategoriesRow(
+    selectedCategoryId: Int?,
+    onCategorySelect:(Int?)->Unit
+){
+    val icons= listOf(
+        1 to R.drawable.cat_1,
+        2 to R.drawable.cat_2,
+        3 to R.drawable.cat_3,
+        4 to R.drawable.cat_4,
+        5 to R.drawable.cat_5
+    )
+    val names= mapOf(1 to "Hotel", 2 to "Villa", 3 to "Kula", 4 to "Grand",5 to "Trailer")
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(top=16.dp),
         horizontalArrangement = Arrangement.SpaceEvenly
     ) {
-        CategoryItem(R.drawable.cat_1,"Hotel", Modifier.weight(1f))
-        CategoryItem(R.drawable.cat_2,"Villa", Modifier.weight(1f))
-        CategoryItem(R.drawable.cat_3,"Kulla", Modifier.weight(1f))
-        CategoryItem(R.drawable.cat_4,"Grand", Modifier.weight(1f))
-        CategoryItem(R.drawable.cat_5,"Trailer", Modifier.weight(1f))
+        icons.forEach{ (id ,iconRes)->
+            CategoryItem(
+                icon=iconRes,
+                title = names[id]?:" ",
+                isSelected = selectedCategoryId==id,
+                //ponovni klik na vec izabranu kategoriju ponistava filter
+                onClick = {onCategorySelect(if(selectedCategoryId==id) null else id)},
+                modifier = Modifier.weight(1f)
+
+            )
+
+        }
     }
+
 }

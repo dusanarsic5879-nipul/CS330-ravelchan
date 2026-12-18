@@ -6,8 +6,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.colorResource
@@ -22,20 +26,24 @@ import com.example.cs330travelchan.R
 
 @Composable
 @Preview
-fun TopBar(onBack:()->Unit={}){
+fun TopBar(title: String="profile",onBack:()->Unit={}){
     Box(modifier= Modifier
         .fillMaxWidth()
-        .padding(horizontal = 16.dp, vertical = 24.dp)){
-        Image(painter = painterResource(R.drawable.back), contentDescription = null,
+        .statusBarsPadding()
+        .padding(horizontal = 16.dp, vertical = 16.dp)){
+        Image(painter = painterResource(R.drawable.back), contentDescription = "Back",
             modifier= Modifier
                 .align(Alignment.CenterStart)
-                .size(48.dp)
-                .clickable { onBack() }
+                .size(44.dp)
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null
+                ) { onBack() }
         )
         Text(
             "Profile",
             modifier=Modifier.align(Alignment.Center),
-            fontSize = 24.sp,
+            fontSize = 22.sp,
             fontWeight = FontWeight.Bold,
             color= colorResource(R.color.black)
         )
