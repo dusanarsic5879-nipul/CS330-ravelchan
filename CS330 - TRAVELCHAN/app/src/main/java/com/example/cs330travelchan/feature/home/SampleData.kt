@@ -2,8 +2,9 @@ package com.example.cs330travelchan.feature.home
 
 import com.example.cs330travelchan.core.model.Destination
 
-fun sampleProperties(): List<Destination> = listOf(
+/*fun sampleProperties(): List<Destination> = listOf(
     Destination(
+        id = 1,
         type = "Slovenija",
         title = "Portoroz",
         address = "Grand Casino",
@@ -17,6 +18,7 @@ fun sampleProperties(): List<Destination> = listOf(
         description = "Najpoznatiji slovenksi rezort"
     ),
     Destination(
+        id=2,
         type = "Japan",
         title = "Tokyo",
         address = "Montogramy Ginza",
@@ -30,6 +32,7 @@ fun sampleProperties(): List<Destination> = listOf(
         description = "Cuveni japanski grad"
     ),
     Destination(
+        id=3,
         type = "America",
         title = "Los Angeles",
         address = "Royal Villa",
@@ -43,6 +46,7 @@ fun sampleProperties(): List<Destination> = listOf(
         description = "American city of west coast"
     ),
     Destination(
+        id=4,
         type = "Serbia",
         title = "Beograd",
         address = "Kula Beograd",
@@ -56,3 +60,4 @@ fun sampleProperties(): List<Destination> = listOf(
         description = "Balkans top destination"
     )
 )
+*/

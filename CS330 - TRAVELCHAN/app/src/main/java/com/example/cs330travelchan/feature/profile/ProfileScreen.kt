@@ -29,17 +29,20 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.cs330travelchan.R
+import com.example.cs330travelchan.core.data.TravelRepositoryMemory
 import com.example.cs330travelchan.ui.components.OptionRow
 import com.example.cs330travelchan.ui.components.TopBar
 
 @Composable
 fun ProfileScreen(navController:NavController){
+    val user=TravelRepositoryMemory.currentUser
+
     LazyColumn(modifier=Modifier
         .fillMaxSize()
         .background(colorResource(R.color.lightGrey) ),
-        contentPadding = PaddingValues(bottom = 100.dp)
+        contentPadding = PaddingValues(bottom = 110.dp)
     ) {
-        item { TopBar(onBack = {navController.navigateUp()}) }
+        item { TopBar(title="Profile",onBack = {navController.navigateUp()}) }
         item{ Spacer(Modifier.height(16.dp)) }
         item{
             Box(modifier=Modifier.fillMaxWidth(),
@@ -65,19 +68,33 @@ fun ProfileScreen(navController:NavController){
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier= Modifier.fillMaxWidth()
         ){
-            Text("Kojiro Tanne",
+            Text(
+                text=user.name,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
                 color= colorResource(R.color.black)
             )
             Spacer(Modifier.height(4.dp))
-            Text("Kojirotanne@yahoo.jp", fontSize =16.sp,
+            Text(text=user.email, fontSize =16.sp,
                 color= colorResource(id=R.color.black)
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text="Uloga:${user.role.label}",
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold,
+                color= colorResource(id=R.color.blue)
             )
 
         }
         }
         item { Spacer(Modifier.height(24.dp)) }
+        item{
+            OptionRow(
+                title="Change Role(${user.role.label})",
+                onClick = {TravelRepositoryMemory.toggleUserRole()}
+            )
+        }
         item { OptionRow(title = "Account Information") }
         item { OptionRow(title = "Notifications") }
         item { OptionRow(title = "Language") }

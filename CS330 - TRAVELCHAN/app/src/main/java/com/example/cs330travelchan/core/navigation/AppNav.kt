@@ -1,6 +1,7 @@
 package com.example.cs330travelchan.core.navigation
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
@@ -16,6 +17,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,9 +33,15 @@ import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.cs330travelchan.R
+import com.example.cs330travelchan.feature.bookmark.BookmarkScreen
+import com.example.cs330travelchan.feature.detail.DestinationDetailScreen
+import com.example.cs330travelchan.feature.explorer.ExplorerScreen
+import com.example.cs330travelchan.feature.form.DestinationFormScreen
 import com.example.cs330travelchan.feature.home.MainScreen
 import com.example.cs330travelchan.feature.profile.ProfileScreen
 import com.example.cs330travelchan.feature.splashscreen.SplashScreen
@@ -45,9 +53,10 @@ fun AppNav(){
     val currentRoute=backStack?.destination?.route
     val showBottomBar=currentRoute in bottomDestinations.map{it.route}
 
-    Scaffold (containerColor = colorResource(R.color.lightGrey),
+    
+    Scaffold (
+        containerColor = colorResource(R.color.lightGrey),
         contentWindowInsets = WindowInsets(0)
-
         ){inner->
         Box(Modifier.fillMaxSize()
             .padding(inner)){
@@ -61,16 +70,54 @@ fun AppNav(){
                         navController.navigate(Screen.Home.route){
                             popUpTo("splash"){inclusive=true}
                             launchSingleTop=true
-                           // restoreState=true
 
                         }
-
                     } )
                 }
-                composable(Screen.Home.route){ MainScreen() }
-                composable(Screen.Explorer.route){ /**/ }
-                composable(Screen.Bookmark.route){ /**/ }
+                composable(Screen.Home.route){
+                    MainScreen(
+                        onDestinationClick = {id->navController.navigate("detail/$id")},
+                        onAddDestinationClick = {navController.navigate("form")}
+                    ) }
+                composable(Screen.Explorer.route){
+                    ExplorerScreen(
+                        onBack = {navController.navigateUp()},
+                        onDestinationClick = {id->navController.navigate("detail/$id")}
+                    )
+                }
+                composable(Screen.Bookmark.route){
+                    BookmarkScreen(
+                        onBack = {navController.navigateUp()},
+                        OnDestinationClick = {id->navController.navigate("detail/$id")}
+                    )
+                }
                 composable(Screen.Profile.route) { ProfileScreen(navController) }
+
+                composable(
+                    route="detail/{destinationId}",
+                    arguments = listOf(navArgument("destinationId"){type=NavType.IntType})
+                ){entry->
+                    val id=entry.arguments?.getInt("destinationId") ?: 0
+                    DestinationDetailScreen(
+                        destinationId = id,
+                        onBack = {navController.navigateUp()},
+                        onEditDestination = {editId->navController.navigate("form?destinationId=$editId")}
+                    )
+                }
+                composable(
+                    route="form?destinationId={destinationId}",
+                    arguments = listOf(navArgument("destinationId"){
+                        type=NavType.IntType
+                        defaultValue=-1
+                    })
+                ){entry->
+                    val rawId=entry.arguments?.getInt("destinationId")?:-1
+                    DestinationFormScreen(
+                        destinationId = if(rawId==-1) null else rawId,
+                        onBack = {navController.navigateUp()},
+                        onDone = {navController.navigateUp()}
+                    )
+                }
 
             }
             if(showBottomBar){

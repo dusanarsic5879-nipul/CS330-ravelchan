@@ -109,7 +109,19 @@ fun DestinationDetailScreen(
                     ){
                         Icon(Icons.Default.Edit, contentDescription = null, modifier=Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Delete", color = Color.Red)
+                        Text("Edit", color = Color.White)
+                    }
+                    Button(
+                        onClick = {
+                            TravelRepositoryMemory.deleteDestination(destinationId)
+                            onBack()
+                        },
+                        modifier=Modifier.weight(1f),
+                        colors=ButtonDefaults.buttonColors(containerColor = Color.Red)
+                    ){
+                        Icon(Icons.Default.Delete, contentDescription = null,modifier=Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Delete",color=Color.Red)
                     }
                 }
             }
@@ -123,7 +135,7 @@ fun DestinationDetailScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ){
-                Text("Beleske*(${notes.size})", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text("NOTES*(${notes.size})", fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 Button(
                     onClick = {
                         editingNote=null
@@ -133,7 +145,7 @@ fun DestinationDetailScreen(
                 ){
                     Icon(Icons.Default.Add, contentDescription = null)
                     Spacer(Modifier.width(4.dp))
-                    Text("Add notes")
+                    Text("Add notes",color=Color.White)
                 }
             }
         }
@@ -234,6 +246,7 @@ private fun TripNoteDialog(
                     value=content,
                     onValueChange = {content=it},
                     label={Text("")},
+                    minLines = 2
 
                 )
             }

@@ -41,7 +41,7 @@ fun TopBar(title: String="profile",onBack:()->Unit={}){
                 ) { onBack() }
         )
         Text(
-            "Profile",
+            text=title,
             modifier=Modifier.align(Alignment.Center),
             fontSize = 22.sp,
             fontWeight = FontWeight.Bold,
