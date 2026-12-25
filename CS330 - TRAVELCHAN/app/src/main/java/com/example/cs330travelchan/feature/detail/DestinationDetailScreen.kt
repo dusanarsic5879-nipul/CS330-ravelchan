@@ -23,9 +23,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.cs330travelchan.R
 import androidx.compose.runtime.Composable
-import com.example.cs330travelchan.core.data.TravelRepositoryMemory
 import com.example.cs330travelchan.core.model.TripNote
 import com.example.cs330travelchan.ui.components.MetaChip
 import com.example.cs330travelchan.ui.components.TopBar
@@ -36,23 +36,25 @@ import kotlin.math.sin
 fun DestinationDetailScreen(
     destinationId:Int,
     onBack:()->Unit,
-    onEditDestination:(Int)->Unit
+    onEditDestination:(Int)->Unit,
+    viewModel: DetailViewModel= hiltViewModel()
 ){
-    val destination= TravelRepositoryMemory.getDestinationById(destinationId)
-    //pratimo beleske
-    val notes=TravelRepositoryMemory.tripNotes.filter { it.destinationId==destinationId }
+    val destination by viewModel.destination.collectAsState()
+    val notes by viewModel.notes.collectAsState()
+
     //stamke za dijalog
     var showNoteDialog by remember { mutableStateOf(false) }
     var editingNote by remember { mutableStateOf<TripNote?>(null) }
 
-    if(destination==null){
+    val currentDest= destination
+    if(currentDest==null){
         Box(Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center){
             Text("Destination not found")
         }
         return
     }
-    val drawableId= getDrawableId(destination.pickPath).let {if(it !=0) it else R.drawable.pic_1}
+    val drawableId= getDrawableId(currentDest.pickPath).let {if(it !=0) it else R.drawable.pic_1}
 
     LazyColumn(
         modifier=Modifier
@@ -60,7 +62,7 @@ fun DestinationDetailScreen(
             .background(colorResource(R.color.lightGrey)),
         contentPadding = PaddingValues(32.dp)
     ) {
-        item{ TopBar(title=destination.title, onBack=onBack) }
+        item{ TopBar(title=currentDest.title, onBack=onBack) }
 
         //slika i osnovni podaci
         item{
@@ -73,7 +75,7 @@ fun DestinationDetailScreen(
             ){
                 Image(
                     painter = painterResource(drawableId),
-                    contentDescription = destination.title,
+                    contentDescription = currentDest.title,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(220.dp)
@@ -86,24 +88,24 @@ fun DestinationDetailScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ){
-                    Text("${destination.title}* ${destination.type}", fontSize=20.sp, fontWeight = FontWeight.Bold)
-                    Text("$${destination.price}", fontSize = 18.sp, fontWeight = FontWeight.Bold, color= colorResource(R.color.blue))
+                    Text("${currentDest.title}* ${currentDest.type}", fontSize=20.sp, fontWeight = FontWeight.Bold)
+                    Text("$${currentDest.price}", fontSize = 18.sp, fontWeight = FontWeight.Bold, color= colorResource(R.color.blue))
                 }
-                Text(destination.address, color= colorResource(R.color.grey), fontSize = 14.sp)
+                Text(currentDest.address, color= colorResource(R.color.grey), fontSize = 14.sp)
                 Spacer(Modifier.height(8.dp))
-                Text(destination.description, fontSize = 14.sp)
+                Text(currentDest.description, fontSize = 14.sp)
                 Spacer(Modifier.height(12.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween){
-                    MetaChip(R.drawable.bed, "${destination.bed}Bed")
-                    MetaChip(R.drawable.bath, "${destination.bath}Bath")
-                    MetaChip(R.drawable.garage, "${destination.isGarage}Garage")
-                    MetaChip(R.drawable.size, "${destination.size}m2")
+                    MetaChip(R.drawable.bed, "${currentDest.bed}Bed")
+                    MetaChip(R.drawable.bath, "${currentDest.bath}Bath")
+                    MetaChip(R.drawable.garage, "${currentDest.isGarage}Garage")
+                    MetaChip(R.drawable.size, "${currentDest.size}m2")
                 }
                 Spacer(Modifier.height(16.dp))
                 //dugmad za izmenu
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)){
                     Button(
-                        onClick = {onEditDestination(destination.id)},
+                        onClick = {onEditDestination(currentDest.id)},
                         modifier=Modifier.weight(1f),
                         colors=ButtonDefaults.buttonColors(containerColor = colorResource(R.color.blue))
                     ){
@@ -112,16 +114,13 @@ fun DestinationDetailScreen(
                         Text("Edit", color = Color.White)
                     }
                     Button(
-                        onClick = {
-                            TravelRepositoryMemory.deleteDestination(destinationId)
-                            onBack()
-                        },
+                        onClick = { viewModel.deleteDestination(onBack) },
                         modifier=Modifier.weight(1f),
                         colors=ButtonDefaults.buttonColors(containerColor = Color.Red)
                     ){
                         Icon(Icons.Default.Delete, contentDescription = null,modifier=Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Delete",color=Color.Red)
+                        Text("Delete",color=Color.Black)
                     }
                 }
             }
@@ -185,8 +184,7 @@ fun DestinationDetailScreen(
 
                         }
                         //brisanje
-                        IconButton(onClick = {
-                            TravelRepositoryMemory.deleteTripNote(note.id) }) {
+                        IconButton(onClick = { viewModel.deleteNote(note.id) }) {
                             Icon(Icons.Default.Delete, contentDescription = "Delete", tint=Color.Red)
 
                         }
@@ -202,10 +200,10 @@ fun DestinationDetailScreen(
             onDismiss={showNoteDialog=false},
             onSave={month,title,content->
                 if(editingNote==null){
-                    TravelRepositoryMemory.addTripNote(destinationId,month,title,content)
+                    viewModel.addNote(month,title,content)
 
                 }else{
-                    TravelRepositoryMemory.updateTripNote(
+                    viewModel.updateNote(
                         editingNote!!.copy(month=month, title=title, content = content)
                     )
                 }

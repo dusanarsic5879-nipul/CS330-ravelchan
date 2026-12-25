@@ -10,8 +10,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.cs330travelchan.R
-import com.example.cs330travelchan.core.data.TravelRepositoryMemory
+import com.example.cs330travelchan.feature.TravelVViewModel
 import com.example.cs330travelchan.core.navigation.Screen
 import com.example.cs330travelchan.ui.components.PropertyCard
 import com.example.cs330travelchan.ui.components.TopBar
@@ -19,12 +20,16 @@ import com.example.cs330travelchan.ui.components.TopBar
 @Composable
 fun ExplorerScreen(
     onBack:() ->Unit,
-    onDestinationClick: (Int)->Unit
+    onDestinationClick: (Int)->Unit,
+    viewModel: TravelVViewModel= hiltViewModel()
 ){
+    val destinations by viewModel.destinations.collectAsState()
+    val bookmarkedIds by viewModel.bookmarkedIds.collectAsState()
+
     var onlyWithGarage by remember { mutableStateOf(false) }
     var sortByPriceAsc by remember { mutableStateOf(false) }
 
-    val list=TravelRepositoryMemory.destinations
+    val list=destinations
         .filter { !onlyWithGarage ||it.isGarage }
         .let{if(sortByPriceAsc) it.sortedBy { d->d.price }else it.sortedByDescending { d->d.score }}
 
@@ -59,8 +64,8 @@ fun ExplorerScreen(
             items(list,key={it.id}){destination->
                 PropertyCard(
                     item=destination,
-                    isBookmarked = TravelRepositoryMemory.isBookmarked(destination.id),
-                    onBookmarkClick = {TravelRepositoryMemory.toggleBookmark(destination.id)},
+                    isBookmarked = destination.id in bookmarkedIds,
+                    onBookmarkClick = {viewModel.toggleBookmark(destination.id)},
                     onClick={onDestinationClick(destination.id)}
                 )
             }

@@ -17,8 +17,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.cs330travelchan.R
-import com.example.cs330travelchan.core.data.TravelRepositoryMemory
 import com.example.cs330travelchan.core.model.Destination
 import com.example.cs330travelchan.ui.components.TopBar
 
@@ -27,9 +27,11 @@ import com.example.cs330travelchan.ui.components.TopBar
 fun DestinationFormScreen(
     destinationId: Int?, //null=novi unosm !=null= izmena destinacije
     onBack:() ->Unit,
-    onDone:()->Unit
+    onDone:()->Unit,
+    viewModel: FormViewModel= hiltViewModel()
 ){
-    val existing=destinationId?.let{TravelRepositoryMemory.getDestinationById(it)}
+    val categoires by viewModel.categories.collectAsState()
+    val existing by remember { mutableStateOf<Destination?>(null) }
 
     var title by remember{ mutableStateOf(existing?.title?:"") }
     var type by remember{ mutableStateOf(existing?.type?:"") }
@@ -91,7 +93,7 @@ fun DestinationFormScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ){
-                TravelRepositoryMemory.categories.forEach{cat->
+                categoires.forEach{cat->
                     FilterChip(
                         selected=selectedCategoryId==cat.id,
                         onClick = {selectedCategoryId=cat.id},
@@ -184,7 +186,7 @@ fun DestinationFormScreen(
                     val destObj=Destination(
                         id=existing?.id?:0,
                         categoryId = selectedCategoryId,
-                        hostId = existing?.hostId ?:TravelRepositoryMemory.currentUser.id,
+                        hostId = existing?.hostId ?:1,
                         type=type.trim(),
                         title=title.trim(),
                         address=adress.trim().ifBlank{"Center"},
@@ -197,12 +199,11 @@ fun DestinationFormScreen(
                         score=existing?.score ?: 4.8,
                         description=description.trim()
                     )
-                    if(existing==null){
-                        TravelRepositoryMemory.addDestination(destObj)
-                    } else{
-                        TravelRepositoryMemory.updateDestination(destObj)
-                    }
-                    onDone()
+                    viewModel.saveDestination(
+                        destination = destObj,
+                        isEdit = existing !=null,
+                        onDone=onDone
+                    )
                 },
                 modifier=Modifier
                     .fillMaxWidth()

@@ -23,7 +23,7 @@ import com.example.cs330travelchan.R
 
 @Composable
 @Preview
-fun HeaderSection()
+fun HeaderSection(userName: String= "kojiro Tanne")
 {
   Row(
     modifier= Modifier
@@ -45,7 +45,7 @@ fun HeaderSection()
     {
       Text("Welcome", color=colorResource(R.color.teal_200),
       fontSize= 14.sp)
-      Text("Kojiro Tanne",
+      Text(text=userName,
         color= colorResource(R.color.black),
         fontSize=20.sp,
         fontWeight = FontWeight.Bold

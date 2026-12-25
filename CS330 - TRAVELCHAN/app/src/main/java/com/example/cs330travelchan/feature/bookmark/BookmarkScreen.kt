@@ -6,26 +6,30 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.cs330travelchan.R
-import com.example.cs330travelchan.core.data.TravelRepositoryMemory
+import com.example.cs330travelchan.feature.TravelVViewModel
 import com.example.cs330travelchan.ui.components.PropertyCard
 import com.example.cs330travelchan.ui.components.TopBar
 
 @Composable
 fun BookmarkScreen(
     onBack: () ->Unit,
-    OnDestinationClick:(Int)->Unit
+    OnDestinationClick:(Int)->Unit,
+    viewModel: TravelVViewModel= hiltViewModel()
 ){
-    val userId=TravelRepositoryMemory.currentUser.id
-    val bookmarkedIds=TravelRepositoryMemory.bookmarks
-        .filter { it.userId==userId }
-        .map{it.destinationId}
-    val savedDestinations=TravelRepositoryMemory.destinations
+    val destinations by viewModel.destinations.collectAsState()
+    val bookmarkedIds by viewModel.bookmarkedIds.collectAsState()
+
+
+    val savedDestinations=destinations
         .filter { it.id in bookmarkedIds }
 
     Column(
@@ -52,7 +56,7 @@ fun BookmarkScreen(
                     PropertyCard(
                         item = destination,
                         isBookmarked = true,
-                        onBookmarkClick = {TravelRepositoryMemory.toggleBookmark(destination.id)},
+                        onBookmarkClick = {viewModel.toggleBookmark(destination.id)},
                         onClick = {OnDestinationClick(destination.id)}
                     )
                 }

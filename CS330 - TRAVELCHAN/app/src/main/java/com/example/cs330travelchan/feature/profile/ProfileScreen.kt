@@ -15,6 +15,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -26,16 +28,22 @@ import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.cs330travelchan.R
-import com.example.cs330travelchan.core.data.TravelRepositoryMemory
+import com.example.cs330travelchan.core.model.UserRole
+import com.example.cs330travelchan.feature.TravelVViewModel
 import com.example.cs330travelchan.ui.components.OptionRow
 import com.example.cs330travelchan.ui.components.TopBar
 
 @Composable
-fun ProfileScreen(navController:NavController){
-    val user=TravelRepositoryMemory.currentUser
+fun ProfileScreen(
+    navController:NavController,
+    viewModel: TravelVViewModel= hiltViewModel()
+){
+    val user by viewModel.currentUser.collectAsState()
+    val roleLabel= user?.role?.label ?:UserRole.TRAVELER.label
 
     LazyColumn(modifier=Modifier
         .fillMaxSize()
@@ -69,18 +77,18 @@ fun ProfileScreen(navController:NavController){
             modifier= Modifier.fillMaxWidth()
         ){
             Text(
-                text=user.name,
+                text=user?.name ?:"Kojiro Tanne",
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
                 color= colorResource(R.color.black)
             )
             Spacer(Modifier.height(4.dp))
-            Text(text=user.email, fontSize =16.sp,
+            Text(text=user?.email ?: "Kojirotane@yahoo.jp", fontSize =16.sp,
                 color= colorResource(id=R.color.black)
             )
             Spacer(Modifier.height(6.dp))
             Text(
-                text="Uloga:${user.role.label}",
+                text="Uloga:$roleLabel",
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Bold,
                 color= colorResource(id=R.color.blue)
@@ -91,8 +99,8 @@ fun ProfileScreen(navController:NavController){
         item { Spacer(Modifier.height(24.dp)) }
         item{
             OptionRow(
-                title="Change Role(${user.role.label})",
-                onClick = {TravelRepositoryMemory.toggleUserRole()}
+                title="Change Role($roleLabel)",
+                onClick = {viewModel.toggleUserRole()}
             )
         }
         item { OptionRow(title = "Account Information") }
